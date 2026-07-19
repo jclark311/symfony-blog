@@ -1,0 +1,331 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Movie Review Blog{% endblock %}
+
+{% block body %}
+    <main class="homepage">
+        <section class="homepage-hero">
+            <div class="homepage-hero__content">
+                <p class="homepage-hero__eyebrow">
+                    Independent Movie Reviews
+                </p>
+
+                <h1>
+                    Honest reviews for people who love movies
+                </h1>
+
+                <p class="homepage-hero__description">
+                    Discover new releases, revisit classic films, and find
+                    your next movie night pick.
+                </p>
+
+                <div class="homepage-hero__actions">
+                    <a
+                        href="{{ path('app_movie_review_index') }}"
+                        class="button button-primary"
+                    >
+                        Browse all reviews
+                    </a>
+
+                    <a
+                        href="{{ path('app_movie_review_new') }}"
+                        class="button button-secondary"
+                    >
+                        Write a review
+                    </a>
+                </div>
+            </div>
+
+            <div class="homepage-hero__decoration" aria-hidden="true">
+                <span class="homepage-hero__film-icon">▶</span>
+            </div>
+        </section>
+
+        {% if genres is not empty %}
+            <nav
+                class="homepage-genre-nav"
+                aria-label="Browse movie reviews by genre"
+            >
+                <span class="homepage-genre-nav__label">
+                    Browse by genre
+                </span>
+
+                <div class="homepage-genre-nav__links">
+                    {% for genre in genres %}
+                        <a
+                            href="{{ path('app_movie_review_index', {
+                                genre: genre.slug
+                            }) }}"
+                            class="genre-tag"
+                        >
+                            {{ genre.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </nav>
+        {% endif %}
+
+        {% for message in app.flashes('success') %}
+            <div class="flash-message flash-message--success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% if featuredReview %}
+            <section class="homepage-section">
+                <div class="homepage-section__heading">
+                    <div>
+                        <p class="homepage-section__eyebrow">
+                            Featured Review
+                        </p>
+
+                        <h2>Editor’s latest pick</h2>
+                    </div>
+                </div>
+
+                <article class="featured-review">
+                    <a
+                        href="{{ path('app_movie_review_show', {
+                            id: featuredReview.id
+                        }) }}"
+                        class="featured-review__image-link"
+                        aria-label="Read {{ featuredReview.title }}"
+                    >
+                        {% if featuredReview.posterUrl %}
+                            <img
+                                src="{{ featuredReview.posterUrl }}"
+                                alt="{{ featuredReview.movieTitle }} poster"
+                                class="featured-review__image"
+                            >
+                        {% else %}
+                            <div class="featured-review__placeholder">
+                                <span>
+                                    {{ featuredReview.movieTitle|slice(0, 1)|upper }}
+                                </span>
+                            </div>
+                        {% endif %}
+                    </a>
+
+                    <div class="featured-review__content">
+                        <div class="featured-review__metadata">
+                            <span class="featured-review__rating">
+                                {{ featuredReview.rating }}/10
+                            </span>
+
+                            <time
+                                datetime="{{ featuredReview.createdAt|date('c') }}"
+                            >
+                                {{ featuredReview.createdAt|date('F j, Y') }}
+                            </time>
+                        </div>
+
+                        <p class="featured-review__movie">
+                            {{ featuredReview.movieTitle }}
+
+                            {% if featuredReview.releaseYear %}
+                                <span>
+                                    ({{ featuredReview.releaseYear }})
+                                </span>
+                            {% endif %}
+                        </p>
+
+                        <h2>
+                            <a
+                                href="{{ path('app_movie_review_show', {
+                                    id: featuredReview.id
+                                }) }}"
+                            >
+                                {{ featuredReview.title }}
+                            </a>
+                        </h2>
+
+                        {% if featuredReview.director %}
+                            <p class="featured-review__director">
+                                Directed by {{ featuredReview.director }}
+                            </p>
+                        {% endif %}
+
+                        {% if featuredReview.genres is not empty %}
+                            <div class="featured-review__genres">
+                                {% for genre in featuredReview.genres %}
+                                    <a
+                                        href="{{ path('app_movie_review_index', {
+                                            genre: genre.slug
+                                        }) }}"
+                                        class="genre-tag"
+                                    >
+                                        {{ genre.name }}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <p class="featured-review__excerpt">
+                            {{ featuredReview.content|striptags|slice(0, 300) }}
+                            {% if featuredReview.content|length > 300 %}…{% endif %}
+                        </p>
+
+                        {% if featuredReview.containsSpoilers %}
+                            <p class="featured-review__spoiler">
+                                This review contains spoilers.
+                            </p>
+                        {% endif %}
+
+                        <a
+                            href="{{ path('app_movie_review_show', {
+                                id: featuredReview.id
+                            }) }}"
+                            class="featured-review__link"
+                        >
+                            Read the full review →
+                        </a>
+                    </div>
+                </article>
+            </section>
+        {% endif %}
+
+        <section class="homepage-section">
+            <div class="homepage-section__heading">
+                <div>
+                    <p class="homepage-section__eyebrow">
+                        Recently Published
+                    </p>
+
+                    <h2>Latest movie reviews</h2>
+                </div>
+
+                {% if latestReviews is not empty %}
+                    <a
+                        href="{{ path('app_movie_review_index') }}"
+                        class="homepage-section__view-all"
+                    >
+                        View all reviews →
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if latestReviews is empty %}
+                <div class="homepage-empty">
+                    <h3>No reviews have been published yet</h3>
+
+                    <p>
+                        Create the first review for the movie blog.
+                    </p>
+
+                    <a
+                        href="{{ path('app_movie_review_new') }}"
+                        class="button button-primary"
+                    >
+                        Create a review
+                    </a>
+                </div>
+            {% else %}
+                <div class="homepage-review-grid">
+                    {% for review in latestReviews %}
+                        <article class="homepage-review-card">
+                            <a
+                                href="{{ path('app_movie_review_show', {
+                                    id: review.id
+                                }) }}"
+                                class="homepage-review-card__image-link"
+                                aria-label="Read {{ review.title }}"
+                            >
+                                {% if review.posterUrl %}
+                                    <img
+                                        src="{{ review.posterUrl }}"
+                                        alt="{{ review.movieTitle }} poster"
+                                        class="homepage-review-card__image"
+                                        loading="lazy"
+                                    >
+                                {% else %}
+                                    <div class="homepage-review-card__placeholder">
+                                        <span>
+                                            {{ review.movieTitle|slice(0, 1)|upper }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="homepage-review-card__body">
+                                <div class="homepage-review-card__metadata">
+                                    <span>{{ review.rating }}/10</span>
+
+                                    <time
+                                        datetime="{{ review.createdAt|date('c') }}"
+                                    >
+                                        {{ review.createdAt|date('M j, Y') }}
+                                    </time>
+                                </div>
+
+                                <p class="homepage-review-card__movie">
+                                    {{ review.movieTitle }}
+                                </p>
+
+                                <h3>
+                                    <a
+                                        href="{{ path('app_movie_review_show', {
+                                            id: review.id
+                                        }) }}"
+                                    >
+                                        {{ review.title }}
+                                    </a>
+                                </h3>
+
+                                {% if review.genres is not empty %}
+                                    <div class="homepage-review-card__genres">
+                                        {% for genre in review.genres %}
+                                            <a
+                                                href="{{ path('app_movie_review_index', {
+                                                    genre: genre.slug
+                                                }) }}"
+                                                class="genre-tag"
+                                            >
+                                                {{ genre.name }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <p class="homepage-review-card__excerpt">
+                                    {{ review.content|striptags|slice(0, 140) }}
+                                    {% if review.content|length > 140 %}…{% endif %}
+                                </p>
+
+                                <a
+                                    href="{{ path('app_movie_review_show', {
+                                        id: review.id
+                                    }) }}"
+                                    class="homepage-review-card__link"
+                                >
+                                    Read review →
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="homepage-cta">
+            <div>
+                <p class="homepage-cta__eyebrow">
+                    Join the conversation
+                </p>
+
+                <h2>Share your opinion about a movie</h2>
+
+                <p>
+                    Create a new review, add your rating, and publish it
+                    to the blog.
+                </p>
+            </div>
+
+            <a
+                href="{{ path('app_movie_review_new') }}"
+                class="button homepage-cta__button"
+            >
+                Write a movie review
+            </a>
+        </section>
+    </main>
+{% endblock %}

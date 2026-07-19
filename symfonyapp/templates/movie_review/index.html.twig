@@ -1,0 +1,214 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Movie Reviews{% endblock %}
+
+{% block body %}
+    <main class="movie-review-index">
+        <div class="movie-review-index__container">
+            <header class="movie-review-index__header">
+                <div>
+                    <p class="movie-review-index__eyebrow">
+                        Movie Blog
+                    </p>
+
+                    <h1>
+                        {% if activeGenre %}
+                            {{ activeGenre.name }} Movie Reviews
+                        {% else %}
+                            Movie Reviews
+                        {% endif %}
+                    </h1>
+
+                    <p class="movie-review-index__description">
+                        {% if activeGenre %}
+                            Browse reviews tagged with {{ activeGenre.name }}.
+                        {% else %}
+                            Browse the latest movie reviews and ratings.
+                        {% endif %}
+                    </p>
+
+                    <p class="movie-review-index__description">
+                        Browse the latest movie reviews and ratings.
+                    </p>
+                </div>
+
+                <a
+                    href="{{ path('app_movie_review_new') }}"
+                    class="button button-primary"
+                >
+                    Write a review
+                </a>
+            </header>
+
+            {% if genres is not empty %}
+                <nav
+                    class="genre-filter"
+                    aria-label="Filter reviews by genre"
+                >
+                    <a
+                        href="{{ path('app_movie_review_index') }}"
+                        class="genre-filter__tag {{
+                            activeGenre is null ? 'genre-filter__tag--active' : ''
+                        }}"
+                        {% if activeGenre is null %}
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        All genres
+                    </a>
+
+                    {% for genre in genres %}
+                        <a
+                            href="{{ path('app_movie_review_index', {
+                                genre: genre.slug
+                            }) }}"
+                            class="genre-filter__tag {{
+                                activeGenre and activeGenre.id == genre.id
+                                    ? 'genre-filter__tag--active'
+                                    : ''
+                            }}"
+                            {% if activeGenre and activeGenre.id == genre.id %}
+                                aria-current="page"
+                            {% endif %}
+                        >
+                            {{ genre.name }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
+
+            {% for message in app.flashes('success') %}
+                <div class="flash-message flash-message--success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {% if reviews is empty %}
+                <section class="movie-review-index__empty">
+                    <h2>No reviews have been published yet</h2>
+
+                    <p>
+                        Create the first movie review for the blog.
+                    </p>
+
+                    <a
+                        href="{{ path('app_movie_review_new') }}"
+                        class="button button-primary"
+                    >
+                        Create a review
+                    </a>
+                </section>
+            {% else %}
+                <section
+                    class="movie-review-grid"
+                    aria-label="Movie reviews"
+                >
+                    {% for review in reviews %}
+                        <article class="movie-review-card">
+                            <a
+                                href="{{ path('app_movie_review_show', {
+                                    id: review.id
+                                }) }}"
+                                class="movie-review-card__poster-link"
+                                aria-label="Read {{ review.title }}"
+                            >
+                                {% if review.posterUrl %}
+                                    <img
+                                        src="{{ review.posterUrl }}"
+                                        alt="{{ review.movieTitle }} poster"
+                                        class="movie-review-card__poster"
+                                        loading="lazy"
+                                    >
+                                {% else %}
+                                    <div class="movie-review-card__placeholder">
+                                        <span>
+                                            {{ review.movieTitle|slice(0, 1)|upper }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="movie-review-card__body">
+                                <div class="movie-review-card__topline">
+                                    <span class="movie-review-card__rating">
+                                        {{ review.rating }}/10
+                                    </span>
+
+                                    {% if review.containsSpoilers %}
+                                        <span class="movie-review-card__spoiler">
+                                            Spoilers
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="movie-review-card__movie-title">
+                                    {{ review.movieTitle }}
+
+                                    {% if review.releaseYear %}
+                                        <span>
+                                            ({{ review.releaseYear }})
+                                        </span>
+                                    {% endif %}
+                                </p>
+
+                                <h2 class="movie-review-card__title">
+                                    <a
+                                        href="{{ path('app_movie_review_show', {
+                                            id: review.id
+                                        }) }}"
+                                    >
+                                        {{ review.title }}
+                                    </a>
+                                </h2>
+
+                                {% if review.director %}
+                                    <p class="movie-review-card__director">
+                                        Directed by {{ review.director }}
+                                    </p>
+                                {% endif %}
+
+                                {% if review.genres is not empty %}
+                                    <div
+                                        class="movie-review-card__genres"
+                                        aria-label="Genres"
+                                    >
+                                        {% for genre in review.genres %}
+                                            <a
+                                                href="{{ path('app_movie_review_index', {
+                                                    genre: genre.slug
+                                                }) }}"
+                                                class="genre-tag"
+                                            >
+                                                {{ genre.name }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <p class="movie-review-card__excerpt">
+                                    {{ review.content|striptags|slice(0, 180) }}
+                                    {% if review.content|length > 180 %}…{% endif %}
+                                </p>
+
+                                <footer class="movie-review-card__footer">
+                                    <time datetime="{{ review.createdAt|date('c') }}">
+                                        {{ review.createdAt|date('F j, Y') }}
+                                    </time>
+
+                                    <a
+                                        href="{{ path('app_movie_review_show', {
+                                            id: review.id
+                                        }) }}"
+                                        class="movie-review-card__read-link"
+                                    >
+                                        Read review →
+                                    </a>
+                                </footer>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}

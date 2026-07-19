@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create Movie Review{% endblock %}
+
+{% block body %}
+    <main class="review-form-page">
+        <div class="review-form-container">
+            <header class="page-header">
+                <p class="eyebrow">Movie Blog</p>
+                <h1>Create a movie review</h1>
+                <p class="page-description">
+                    Add your rating, review, and publication details.
+                </p>
+            </header>
+
+            {{ form_start(form, {
+                attr: {
+                    class: 'movie-review-form'
+                }
+            }) }}
+
+                {{ form_errors(form) }}
+
+                <section class="form-section">
+                    <h2>Post details</h2>
+
+                    <div class="form-group">
+                        {{ form_label(form.title) }}
+                        {{ form_widget(form.title) }}
+                        {{ form_errors(form.title) }}
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            {{ form_label(form.movieTitle) }}
+                            {{ form_widget(form.movieTitle) }}
+                            {{ form_errors(form.movieTitle) }}
+                        </div>
+
+                        <div class="form-group">
+                            {{ form_label(form.director) }}
+                            {{ form_widget(form.director) }}
+                            {{ form_errors(form.director) }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.genres) }}
+
+                        <div class="genre-checkboxes">
+                            {% for genreField in form.genres %}
+                                <label class="genre-checkbox">
+                                    {{ form_widget(genreField) }}
+                                    <span>{{ genreField.vars.label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+
+                        {{ form_help(form.genres) }}
+                        {{ form_errors(form.genres) }}
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            {{ form_label(form.releaseYear) }}
+                            {{ form_widget(form.releaseYear) }}
+                            {{ form_errors(form.releaseYear) }}
+                        </div>
+
+                        <div class="form-group">
+                            {{ form_label(form.rating) }}
+                            {{ form_widget(form.rating) }}
+                            {{ form_errors(form.rating) }}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Your review</h2>
+
+                    <div class="form-group">
+                        {{ form_label(form.content) }}
+                        {{ form_widget(form.content) }}
+                        {{ form_help(form.content) }}
+                        {{ form_errors(form.content) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.posterUrl) }}
+                        {{ form_widget(form.posterUrl) }}
+                        {{ form_errors(form.posterUrl) }}
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2>Publishing</h2>
+
+                    <div class="checkbox-group">
+                        {{ form_widget(form.containsSpoilers) }}
+                        <div>
+                            {{ form_label(form.containsSpoilers) }}
+                            {{ form_errors(form.containsSpoilers) }}
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        {{ form_widget(form.published) }}
+                        <div>
+                            {{ form_label(form.published) }}
+                            {{ form_help(form.published) }}
+                            {{ form_errors(form.published) }}
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <a
+                        href="{{ path('app_movie_review_index') }}"
+                        class="button button-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="button button-primary">
+                        Save review
+                    </button>
+                </div>
+
+            {{ form_end(form) }}
+        </div>
+    </main>
+{% endblock %}

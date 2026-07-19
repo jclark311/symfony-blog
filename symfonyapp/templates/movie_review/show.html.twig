@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ review.title }}
+{% endblock %}
+
+{% block body %}
+    <main class="movie-review-page">
+        <article class="movie-review">
+            <header class="movie-review__header">
+                <a
+                    href="{{ path('app_movie_review_index') }}"
+                    class="movie-review__back-link"
+                >
+                    ← Back to reviews
+                </a>
+
+                {% if not review.published %}
+                    <span class="movie-review__status">
+                        Draft
+                    </span>
+                {% endif %}
+
+                <p class="movie-review__eyebrow">
+                    Movie Review
+                </p>
+
+                <h1 class="movie-review__title">
+                    {{ review.title }}
+                </h1>
+
+                <div class="movie-review__metadata">
+                    <span>
+                        Published
+                        <time datetime="{{ review.createdAt|date('c') }}">
+                            {{ review.createdAt|date('F j, Y') }}
+                        </time>
+                    </span>
+
+                    {% if review.updatedAt > review.createdAt %}
+                        <span>
+                            Updated {{ review.updatedAt|date('F j, Y') }}
+                        </span>
+                    {% endif %}
+                </div>
+            </header>
+
+            <section class="movie-review__movie">
+                {% if review.posterUrl %}
+                    <div class="movie-review__poster-wrapper">
+                        <img
+                            src="{{ review.posterUrl }}"
+                            alt="{{ review.movieTitle }} poster"
+                            class="movie-review__poster"
+                        >
+                    </div>
+                {% endif %}
+
+                <div class="movie-review__movie-details">
+                    <h2>{{ review.movieTitle }}</h2>
+
+                    <dl>
+                        {% if review.director %}
+                            <div>
+                                <dt>Director</dt>
+                                <dd>{{ review.director }}</dd>
+                            </div>
+                        {% endif %}
+
+                        {% if review.releaseYear %}
+                            <div>
+                                <dt>Release year</dt>
+                                <dd>{{ review.releaseYear }}</dd>
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <dt>Rating</dt>
+                            <dd>
+                                <span class="movie-review__rating">
+                                    {{ review.rating }}/10
+                                </span>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+
+                {% if review.genres is not empty %}
+                    <nav
+                        class="movie-review__genres"
+                        aria-label="Movie genres"
+                    >
+                        {% for genre in review.genres %}
+                            <a
+                                href="{{ path('app_movie_review_index', {
+                                    genre: genre.slug
+                                }) }}"
+                                class="genre-tag"
+                            >
+                                {{ genre.name }}
+                            </a>
+                        {% endfor %}
+                    </nav>
+                {% endif %}
+            </section>
+
+            {% if review.containsSpoilers %}
+                <aside class="movie-review__spoiler-warning">
+                    <strong>Spoiler warning:</strong>
+                    This review contains details about the movie's plot.
+                </aside>
+            {% endif %}
+
+            <section class="movie-review__content">
+                {{ review.content|nl2br }}
+            </section>
+
+            <footer class="movie-review__footer">
+                <a
+                    href="{{ path('app_movie_review_index') }}"
+                    class="button button-secondary"
+                >
+                    View all reviews
+                </a>
+            </footer>
+        </article>
+    </main>
+{% endblock %}
